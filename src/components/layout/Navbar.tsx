@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { ThemeToggle } from "../ui/ThemeToggle";
+import { useReducedMotion } from "@/src/lib/use-reduced-motion";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 
@@ -11,6 +12,7 @@ export function Navbar() {
   const [lastScrollY, setLastScrollY] = useState(0);
   const [visible, setVisible] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -33,14 +35,16 @@ export function Navbar() {
 
   return (
     <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: visible ? 0 : -100 }}
-      transition={{ duration: 0.3 }}
+      initial={shouldReduceMotion ? {} : { y: -100 }}
+      animate={shouldReduceMotion ? {} : { y: visible ? 0 : -100 }}
+      transition={shouldReduceMotion ? {} : { duration: 0.3 }}
       className={`fixed top-0 left-0 right-0 z-50 px-4 md:px-6 py-4 transition-all duration-300 ease-in-out ${
         scrolled
           ? "bg-white dark:bg-slate-900 backdrop-blur-md shadow-lg border-b border-slate-200 dark:border-slate-700"
           : "bg-transparent"
       }`}
+      role="navigation"
+      aria-label="Main navigation"
     >
       <div className="flex items-center justify-between max-w-6xl mx-auto">
         <motion.div
@@ -51,18 +55,18 @@ export function Navbar() {
           <Link href="/">Porto.</Link>
         </motion.div>
 
-        <div className="items-center hidden gap-1 md:flex">
+        <div className="items-center hidden gap-1 md:flex" role="menubar">
           {navLinks.map((link) => (
-            <Link key={link.label} href={link.href}>
+            <Link key={link.label} href={link.href} role="menuitem">
               <motion.div
-                whileHover={{ y: -2 }}
+                whileHover={shouldReduceMotion ? {} : { y: -2 }}
                 className="relative px-4 py-2 transition-colors rounded-lg text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-400 group"
               >
                 {link.label}
                 <motion.div
-                  initial={{ scaleX: 0 }}
-                  whileHover={{ scaleX: 1 }}
-                  transition={{ duration: 0.2 }}
+                  initial={shouldReduceMotion ? {} : { scaleX: 0 }}
+                  whileHover={shouldReduceMotion ? {} : { scaleX: 1 }}
+                  transition={shouldReduceMotion ? {} : { duration: 0.2 }}
                   className="absolute bottom-0 left-0 right-0 h-0.5 bg-linear-to-r from-teal-500 to-slate-600 origin-left"
                 />
               </motion.div>
@@ -74,29 +78,33 @@ export function Navbar() {
           <ThemeToggle />
 
           <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+            whileHover={shouldReduceMotion ? {} : { scale: 1.05 }}
+            whileTap={shouldReduceMotion ? {} : { scale: 0.95 }}
             onClick={() => setMobileOpen(!mobileOpen)}
             className="p-2 transition-colors rounded-lg md:hidden hover:bg-slate-100 dark:hover:bg-slate-800"
-            aria-label="Toggle menu"
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
           >
             {mobileOpen ? (
-              <X className="w-6 h-6" />
+              <X className="w-6 h-6" aria-hidden="true" />
             ) : (
-              <Menu className="w-6 h-6" />
+              <Menu className="w-6 h-6" aria-hidden="true" />
             )}
           </motion.button>
         </div>
       </div>
 
       <motion.div
-        initial={{ opacity: 0, height: 0 }}
-        animate={{
-          opacity: mobileOpen ? 1 : 0,
-          height: mobileOpen ? "auto" : 0,
-        }}
-        transition={{ duration: 0.3 }}
+        initial={shouldReduceMotion ? {} : { opacity: 0, height: 0 }}
+        animate={shouldReduceMotion ? 
+          { height: mobileOpen ? "auto" : 0 } : 
+          { opacity: mobileOpen ? 1 : 0, height: mobileOpen ? "auto" : 0 }
+        }
+        transition={shouldReduceMotion ? {} : { duration: 0.3 }}
         className="mt-4 overflow-hidden md:hidden"
+        id="mobile-menu"
+        role="menu"
       >
         <div className="flex flex-col gap-2 pt-4 pb-4 border-t border-slate-200 dark:border-slate-800">
           {navLinks.map((link) => (
@@ -104,9 +112,10 @@ export function Navbar() {
               key={link.label}
               href={link.href}
               onClick={() => setMobileOpen(false)}
+              role="menuitem"
             >
               <motion.div
-                whileHover={{ x: 5 }}
+                whileHover={shouldReduceMotion ? {} : { x: 5 }}
                 className="px-4 py-2 transition-colors rounded-lg text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-400 hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 {link.label}

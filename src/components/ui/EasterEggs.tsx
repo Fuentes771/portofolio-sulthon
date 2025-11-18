@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useKonamiCode } from "@/src/lib/useKonamiCode";
 
@@ -15,6 +15,7 @@ export function KonamiEasterEgg() {
   const [targetSize, setTargetSize] = useState(16);
   const [targetSpeed, setTargetSpeed] = useState(3);
   const [highScore, setHighScore] = useState(0);
+  const modalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // Load high score from localStorage if available
@@ -97,6 +98,27 @@ export function KonamiEasterEgg() {
     setGameOver(false);
   };
 
+  // Escape key handler and focus trap
+  useEffect(() => {
+    if (!visible) return;
+
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeEasterEgg();
+      }
+    };
+
+    // Focus first interactive element
+    const focusableElements = modalRef.current?.querySelectorAll(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    const firstElement = focusableElements?.[0] as HTMLElement;
+    firstElement?.focus();
+
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [visible]);
+
   return (
     <AnimatePresence>
       {visible && (
@@ -105,8 +127,15 @@ export function KonamiEasterEgg() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -50 }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="konami-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeEasterEgg();
+          }}
         >
           <motion.div
+            ref={modalRef}
             initial={{ scale: 0.8, rotate: 0 }}
             animate={{ 
               scale: 1,
@@ -115,7 +144,7 @@ export function KonamiEasterEgg() {
             }}
             className="p-8 text-center bg-linear-to-r from-teal-500 to-blue-500 rounded-lg shadow-xl max-w-md w-full"
           >
-            <h2 className="mb-4 text-3xl font-bold text-white">🎮 Konami Code Activated!</h2>
+            <h2 id="konami-title" className="mb-4 text-3xl font-bold text-white">🎮 Konami Code Activated!</h2>
             
             {!gameStarted && !gameOver ? (
               <>
@@ -299,7 +328,7 @@ export function ClickPatternEasterEgg() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80"
         >
           <motion.div
-            className="p-8 text-center bg-gradient-to-r from-amber-500 to-pink-500 rounded-lg shadow-xl"
+            className="p-8 text-center bg-linear-to-r from-amber-500 to-pink-500 rounded-lg shadow-xl"
             animate={{ 
               y: [0, -10, 0],
               transition: { repeat: Infinity, duration: 2 }
@@ -369,7 +398,7 @@ export function TypedMessageEasterEgg() {
             initial={{ y: -100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 100, opacity: 0 }}
-            className="p-8 text-center bg-gradient-to-r from-purple-500 to-indigo-500 rounded-lg shadow-xl"
+            className="p-8 text-center bg-linear-to-r from-purple-500 to-indigo-500 rounded-lg shadow-xl"
           >
             <h2 className="mb-4 text-3xl font-bold text-white">⌨️ Secret Word Discovered!</h2>
             <p className="mb-6 text-white">You typed the magic word: &quot;{secretWord}&quot;!</p>

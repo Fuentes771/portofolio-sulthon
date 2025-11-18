@@ -3,9 +3,11 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUp } from "lucide-react";
+import { useReducedMotion } from "@/src/lib/use-reduced-motion";
 
 export function ScrollToTop() {
   const [isVisible, setIsVisible] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     const toggleVisibility = () => {
@@ -30,21 +32,18 @@ export function ScrollToTop() {
   return (
     <AnimatePresence>
       {isVisible && (
-        <motion.button
-          initial={{ opacity: 0, scale: 0 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0 }}
-          transition={{ duration: 0.2 }}
+                <motion.button
           onClick={scrollToTop}
-          className="fixed z-40 p-3 text-white transition-all rounded-full shadow-lg bottom-8 right-8 bg-linear-to-r from-teal-600 to-teal-700 hover:shadow-xl"
+          initial={shouldReduceMotion ? {} : { scale: 0, opacity: 0 }}
+          animate={shouldReduceMotion ? {} : { scale: 1, opacity: 1 }}
+          exit={shouldReduceMotion ? {} : { scale: 0, opacity: 0 }}
+          whileHover={shouldReduceMotion ? {} : { scale: 1.1 }}
+          whileTap={shouldReduceMotion ? {} : { scale: 0.9 }}
+          className="fixed z-40 p-3 text-white transition-all rounded-full shadow-lg bottom-8 right-8 bg-linear-to-r from-teal-600 to-teal-700 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
           aria-label="Scroll to top"
+          title="Scroll to top"
         >
-          <motion.div
-            animate={{ y: [0, -5, 0] }}
-            transition={{ duration: 2, repeat: Infinity }}
-          >
-            <ArrowUp className="w-5 h-5" />
-          </motion.div>
+          <ArrowUp className="w-6 h-6" aria-hidden="true" />
         </motion.button>
       )}
     </AnimatePresence>

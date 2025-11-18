@@ -1,98 +1,20 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useState } from "react";
-import { Mail, Phone, MapPin, Send, CheckCircle, Clock, Shield, Zap } from "lucide-react";
+import { useActionState } from "react";
+import { Mail, Phone, MapPin, Send, CheckCircle, Clock, Shield, Zap, AlertCircle } from "lucide-react";
 import { AnimatedBackground } from "@/src/components/ui/AnimatedBackground";
 import { Card } from "@/src/components/ui/Card";
 import { Badge } from "@/src/components/ui/Badge";
 import { Button } from "@/src/components/ui/Button";
 import { SectionHeader } from "@/src/components/ui/SectionHeader";
-
-interface FormData {
-  name: string;
-  email: string;
-  subject: string;
-  message: string;
-}
-
-interface FormErrors {
-  name?: string;
-  email?: string;
-  subject?: string;
-  message?: string;
-}
+import { submitContactForm } from "../actions/contact";
 
 export default function ContactPage() {
-  const [formData, setFormData] = useState<FormData>({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  });
+  // Use React 19's useActionState for progressive enhancement
+  const [state, formAction, isPending] = useActionState(submitContactForm, null);
 
-  const [errors, setErrors] = useState<FormErrors>({});
-  const [submitted, setSubmitted] = useState(false);
-  const [loading, setLoading] = useState(false);
 
-  const validateForm = (): boolean => {
-    const newErrors: FormErrors = {};
-
-    if (!formData.name.trim()) {
-      newErrors.name = "Nama harus diisi";
-    }
-
-    if (!formData.email.trim()) {
-      newErrors.email = "Email harus diisi";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = "Email tidak valid";
-    }
-
-    if (!formData.subject.trim()) {
-      newErrors.subject = "Subjek harus diisi";
-    }
-
-    if (!formData.message.trim()) {
-      newErrors.message = "Pesan harus diisi";
-    } else if (formData.message.length < 10) {
-      newErrors.message = "Pesan minimal 10 karakter";
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    if (errors[name as keyof FormErrors]) {
-      setErrors((prev) => ({ ...prev, [name]: undefined }));
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!validateForm()) {
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      setSubmitted(true);
-      setFormData({ name: "", email: "", subject: "", message: "" });
-
-      setTimeout(() => {
-        setSubmitted(false);
-      }, 5000);
-    } catch (error) {
-      console.error("Error:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const contactInfo = [
     {
@@ -216,13 +138,13 @@ export default function ContactPage() {
                   initial={{ opacity: 0, x: 30 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.6 }}
-                  onSubmit={handleSubmit}
+                  action={formAction}
                 >
-                  {submitted && (
+                  {/* Success Message */}
+                  {state?.success && (
                     <motion.div
                       initial={{ opacity: 0, scale: 0.9 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.9 }}
                       className="flex items-start gap-3 p-4 mb-6 border border-green-200 rounded-xl bg-green-50 dark:bg-green-950/30 dark:border-green-900/50"
                     >
                       <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400 shrink-0 mt-0.5" />
@@ -231,7 +153,26 @@ export default function ContactPage() {
                           Pesan Terkirim!
                         </h4>
                         <p className="text-sm text-green-700 dark:text-green-200">
-                          Terima kasih atas pesan Anda. Saya akan segera menghubungi Anda.
+                          {state.message}
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* Error Message */}
+                  {state?.errors?._form && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="flex items-start gap-3 p-4 mb-6 border border-red-200 rounded-xl bg-red-50 dark:bg-red-950/30 dark:border-red-900/50"
+                    >
+                      <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
+                      <div>
+                        <h4 className="mb-1 font-bold text-red-900 dark:text-red-100">
+                          Error
+                        </h4>
+                        <p className="text-sm text-red-700 dark:text-red-200">
+                          {state.errors._form[0]}
                         </p>
                       </div>
                     </motion.div>
@@ -247,18 +188,21 @@ export default function ContactPage() {
                         type="text"
                         id="name"
                         name="name"
-                        value={formData.name}
-                        onChange={handleChange}
+                        required
+                        minLength={2}
+                        maxLength={100}
                         className={`w-full px-4 py-3 rounded-lg border bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-all focus:outline-none focus:ring-2 focus:ring-teal-500 ${
-                          errors.name
+                          state?.errors?.name
                             ? "border-red-500 dark:border-red-500"
                             : "border-slate-200 dark:border-slate-600"
                         }`}
                         placeholder="Masukkan nama Anda"
+                        aria-invalid={state?.errors?.name ? 'true' : 'false'}
+                        aria-describedby={state?.errors?.name ? 'name-error' : undefined}
                       />
-                      {errors.name && (
-                        <p className="mt-1 text-sm text-red-600 dark:text-red-400">
-                          {errors.name}
+                      {state?.errors?.name && (
+                        <p id="name-error" className="mt-1 text-sm text-red-600 dark:text-red-400">
+                          {state.errors.name[0]}
                         </p>
                       )}
                     </div>
@@ -272,18 +216,20 @@ export default function ContactPage() {
                         type="email"
                         id="email"
                         name="email"
-                        value={formData.email}
-                        onChange={handleChange}
+                        required
+                        maxLength={255}
                         className={`w-full px-4 py-3 rounded-lg border bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-all focus:outline-none focus:ring-2 focus:ring-teal-500 ${
-                          errors.email
+                          state?.errors?.email
                             ? "border-red-500 dark:border-red-500"
                             : "border-slate-200 dark:border-slate-600"
                         }`}
                         placeholder="your@email.com"
+                        aria-invalid={state?.errors?.email ? 'true' : 'false'}
+                        aria-describedby={state?.errors?.email ? 'email-error' : undefined}
                       />
-                      {errors.email && (
-                        <p className="mt-1 text-sm text-red-600 dark:text-red-400">
-                          {errors.email}
+                      {state?.errors?.email && (
+                        <p id="email-error" className="mt-1 text-sm text-red-600 dark:text-red-400">
+                          {state.errors.email[0]}
                         </p>
                       )}
                     </div>
@@ -297,18 +243,21 @@ export default function ContactPage() {
                         type="text"
                         id="subject"
                         name="subject"
-                        value={formData.subject}
-                        onChange={handleChange}
+                        required
+                        minLength={5}
+                        maxLength={200}
                         className={`w-full px-4 py-3 rounded-lg border bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-all focus:outline-none focus:ring-2 focus:ring-teal-500 ${
-                          errors.subject
+                          state?.errors?.subject
                             ? "border-red-500 dark:border-red-500"
                             : "border-slate-200 dark:border-slate-600"
                         }`}
                         placeholder="Tentang apa pesan ini?"
+                        aria-invalid={state?.errors?.subject ? 'true' : 'false'}
+                        aria-describedby={state?.errors?.subject ? 'subject-error' : undefined}
                       />
-                      {errors.subject && (
-                        <p className="mt-1 text-sm text-red-600 dark:text-red-400">
-                          {errors.subject}
+                      {state?.errors?.subject && (
+                        <p id="subject-error" className="mt-1 text-sm text-red-600 dark:text-red-400">
+                          {state.errors.subject[0]}
                         </p>
                       )}
                     </div>
@@ -321,19 +270,22 @@ export default function ContactPage() {
                       <textarea
                         id="message"
                         name="message"
-                        value={formData.message}
-                        onChange={handleChange}
+                        required
+                        minLength={10}
+                        maxLength={5000}
                         rows={5}
                         className={`w-full px-4 py-3 rounded-lg border bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-all focus:outline-none focus:ring-2 focus:ring-teal-500 resize-none ${
-                          errors.message
+                          state?.errors?.message
                             ? "border-red-500 dark:border-red-500"
                             : "border-slate-200 dark:border-slate-600"
                         }`}
                         placeholder="Deskripsikan kebutuhan Anda..."
+                        aria-invalid={state?.errors?.message ? 'true' : 'false'}
+                        aria-describedby={state?.errors?.message ? 'message-error' : undefined}
                       />
-                      {errors.message && (
-                        <p className="mt-1 text-sm text-red-600 dark:text-red-400">
-                          {errors.message}
+                      {state?.errors?.message && (
+                        <p id="message-error" className="mt-1 text-sm text-red-600 dark:text-red-400">
+                          {state.errors.message[0]}
                         </p>
                       )}
                     </div>
@@ -341,24 +293,26 @@ export default function ContactPage() {
                     {/* Submit Button */}
                     <motion.button
                       type="submit"
-                      disabled={loading}
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      className="flex items-center justify-center w-full gap-2 px-6 py-3 font-semibold text-white transition-all rounded-lg bg-linear-to-r from-teal-600 to-teal-700 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                      disabled={isPending}
+                      whileHover={{ scale: isPending ? 1 : 1.02 }}
+                      whileTap={{ scale: isPending ? 1 : 0.98 }}
+                      className="flex items-center justify-center w-full gap-2 px-6 py-3 font-semibold text-white transition-all rounded-lg bg-linear-to-r from-teal-600 to-teal-700 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+                      aria-busy={isPending}
                     >
-                      {loading ? (
+                      {isPending ? (
                         <>
                           <motion.div
                             animate={{ rotate: 360 }}
-                            transition={{ duration: 1, repeat: Infinity }}
+                            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                             className="w-5 h-5 border-2 border-white rounded-full border-t-transparent"
+                            aria-hidden="true"
                           />
-                          Mengirim...
+                          <span>Mengirim...</span>
                         </>
                       ) : (
                         <>
-                          <Send className="w-5 h-5" />
-                          Kirim Pesan
+                          <Send className="w-5 h-5" aria-hidden="true" />
+                          <span>Kirim Pesan</span>
                         </>
                       )}
                     </motion.button>
