@@ -82,14 +82,8 @@ export async function submitContactForm(
     // Simulate email send delay
     await new Promise(resolve => setTimeout(resolve, 1000));
 
-    // Log for development
-    console.log('Contact form submission:', {
-      name,
-      email,
-      subject,
-      messageLength: message.length,
-      timestamp: new Date().toISOString(),
-    });
+    // TODO: Add analytics tracking in production
+    // track('contact_form_submit', { timestamp: new Date().toISOString() });
 
     return {
       success: true,
@@ -97,7 +91,8 @@ export async function submitContactForm(
     };
 
   } catch (error) {
-    console.error('Contact form error:', error);
+    // TODO: Log to error monitoring service (Sentry, LogRocket)
+    // captureException(error);
     
     return {
       success: false,

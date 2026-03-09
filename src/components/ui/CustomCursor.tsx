@@ -55,9 +55,9 @@ export function CustomCursor() {
         target.tagName === "INPUT" ||
         target.tagName === "TEXTAREA" ||
         target.tagName === "SELECT" ||
-        target.closest("button") ||
-        target.closest("a") ||
-        target.closest("[role='button']") ||
+        !!target.closest("button") ||
+        !!target.closest("a") ||
+        !!target.closest("[role='button']") ||
         window.getComputedStyle(target).cursor === "pointer";
       
       setIsPointer(isClickable);
@@ -93,7 +93,7 @@ export function CustomCursor() {
           opacity: isPointer ? 0.8 : 0.6,
         }}
         transition={{ type: "spring", stiffness: 500, damping: 28 }}
-        className="fixed w-8 h-8 border border-teal-500 rounded-full pointer-events-none z-[9999] backdrop-blur-[1px]"
+        className="fixed w-8 h-8 border border-teal-500 rounded-full pointer-events-none z-9999 backdrop-blur-[1px]"
       />
 
       {/* Cursor dot - smaller and more subtle */}
@@ -108,7 +108,7 @@ export function CustomCursor() {
           scale: isPointer ? 0.8 : 1,
         }}
         transition={{ type: "spring", stiffness: 800, damping: 35 }}
-        className="fixed w-2 h-2 bg-teal-500 rounded-full pointer-events-none z-[10000]"
+        className="fixed w-2 h-2 bg-teal-500 rounded-full pointer-events-none z-10000"
       />
       
       {/* Text indicator for clickable elements - more subtle */}
@@ -123,7 +123,7 @@ export function CustomCursor() {
             translateX: "-50%",
             translateY: "12px",
           }}
-          className="fixed text-xs font-medium text-teal-500 pointer-events-none z-[10001] mt-4"
+          className="fixed text-xs font-medium text-teal-500 pointer-events-none z-10001 mt-4"
         >
           Click
         </motion.div>

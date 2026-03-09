@@ -36,9 +36,9 @@ export function StatCard({ icon, title, value, subtitle, highlighted = false }: 
             ${highlighted ? "bg-white/20" : "bg-teal-100 dark:bg-teal-500/10"}
           `}
         >
-          {React.cloneElement(icon as React.ReactElement, {
-            className: `w-6 h-6 ${highlighted ? "text-white" : "text-teal-600 dark:text-teal-400"}`,
-          })}
+          <div className={`${highlighted ? "text-white" : "text-teal-600 dark:text-teal-400"}`}>
+            {icon}
+          </div>
         </motion.div>
       </div>
 

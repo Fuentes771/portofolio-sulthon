@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Github, Linkedin, Mail, Twitter, ExternalLink } from "lucide-react";
+import { Github, Linkedin, Mail, ExternalLink } from "lucide-react";
 import { useState } from "react";
 
 interface SocialLink {
@@ -24,22 +24,15 @@ const socialLinks: SocialLink[] = [
     id: "github",
     icon: <Github className="w-5 h-5" />,
     label: "GitHub",
-    href: "https://github.com",
+    href: "https://github.com/Fuentes771",
     color: "hover:text-gray-800 dark:hover:text-gray-200",
   },
   {
     id: "linkedin",
     icon: <Linkedin className="w-5 h-5" />,
     label: "LinkedIn",
-    href: "https://linkedin.com",
+    href: "https://www.linkedin.com/in/m-sulthon-alfarizky-630622174/",
     color: "hover:text-blue-600 dark:hover:text-blue-400",
-  },
-  {
-    id: "twitter",
-    icon: <Twitter className="w-5 h-5" />,
-    label: "Twitter",
-    href: "https://twitter.com",
-    color: "hover:text-sky-500 dark:hover:text-sky-400",
   },
   {
     id: "email",

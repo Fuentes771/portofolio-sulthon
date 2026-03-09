@@ -41,9 +41,9 @@ export function ServiceCard({ icon, title, description, features, color, highlig
             ${highlighted ? "bg-white/20" : `bg-${color.split("-")[1]}-100 dark:bg-${color.split("-")[1]}-500/10`}
           `}
         >
-          {React.cloneElement(icon as React.ReactElement, {
-            className: `w-8 h-8 ${highlighted ? "text-white" : "text-teal-600 dark:text-teal-400"}`,
-          })}
+          <div className={`${highlighted ? "text-white" : "text-teal-600 dark:text-teal-400"}`}>
+            {icon}
+          </div>
         </motion.div>
 
         {/* Title */}

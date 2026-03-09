@@ -15,8 +15,8 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Log error to error reporting service (e.g., Sentry)
-    console.error('Application error:', error);
+    // TODO: Log to error monitoring service (Sentry)
+    // captureException(error);
   }, [error]);
 
   return (

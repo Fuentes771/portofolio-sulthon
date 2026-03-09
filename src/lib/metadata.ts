@@ -3,19 +3,20 @@ import { Metadata } from "next";
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://sulthon-portfolio.vercel.app";
 
 export const siteConfig = {
-  name: "Sulthon - Full Stack Developer",
-  description: "Professional portfolio showcasing full-stack development projects, skills, and expertise in modern web technologies.",
+  name: "M Sulthon Alfarizky - Teknik Informatika",
+  description: "Portfolio mahasiswa Teknik Informatika yang fokus pada networking, embedded systems, IoT, dan pengembangan solusi teknologi inovatif.",
   url: baseUrl,
   ogImage: `${baseUrl}/og-image.png`,
   twitter: "@sulthon_dev",
-  author: "Sulthon",
+  author: "M Sulthon Alfarizky",
   keywords: [
-    "Full Stack Developer",
-    "Web Development",
-    "React",
-    "Next.js",
-    "TypeScript",
-    "Node.js",
+    "Teknik Informatika",
+    "Networking",
+    "Embedded Systems",
+    "IoT",
+    "Internet of Things",
+    "Jaringan Komputer",
+    "Arduino",
     "Portfolio",
   ],
 };
@@ -75,18 +76,18 @@ export function generateMetadata(
 export const pageMetadata = {
   home: {
     title: "Home",
-    description: "Full-stack developer specializing in modern web technologies and creating exceptional user experiences.",
+    description: "Mahasiswa Teknik Informatika yang fokus pada networking, embedded systems, IoT, dan pengembangan solusi teknologi inovatif.",
   },
   about: {
     title: "About",
-    description: "Learn about my journey, skills, experience, and passion for creating high-quality web solutions.",
+    description: "Perjalanan saya sebagai mahasiswa Teknik Informatika, skills, dan passion dalam teknologi networking dan embedded systems.",
   },
   projects: {
     title: "Projects",
-    description: "Explore my portfolio of full-stack projects including e-commerce platforms, dashboards, and more.",
+    description: "Kumpulan project akademis dan personal dalam bidang IoT, networking, dan sistem embedded.",
   },
   contact: {
     title: "Contact",
-    description: "Get in touch with me for project inquiries, collaborations, or any questions.",
+    description: "Hubungi saya untuk kolaborasi project, diskusi teknologi, atau pertanyaan lainnya.",
   },
 };
